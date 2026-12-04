@@ -17,15 +17,16 @@ private theorem rep_one (n : ℕ) (hn : 1 ≤ n) :
     ∃ x y z : ℕ, 1 ≤ x ∧ x < y ∧ y < z ∧
       ((1 : ℕ) / n : ℚ) = 1 / x + 1 / y + 1 / z := by
   let m := n * (n + 1)
-  have hm2 : 2 ≤ m := by nlinarith
-  have hm : n + 1 < m + 1 := by nlinarith
+  have hm2 : 2 ≤ m := by dsimp only [m]; nlinarith
+  have hm : n + 1 < m + 1 := by dsimp only [m]; nlinarith
   have hm3 : m + 1 < m * (m + 1) := by nlinarith
   refine ⟨n + 1, m + 1, m * (m + 1), by omega, hm, hm3, ?_⟩
   have hnq : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hn1q : (n : ℚ) + 1 ≠ 0 := by positivity
   have hmq : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hm1q : (m : ℚ) + 1 ≠ 0 := by positivity
-  have hm_def : (m : ℚ) = (n : ℚ) * ((n : ℚ) + 1) := by simp [m]
+  have hm_def : (m : ℚ) = (n : ℚ) * ((n : ℚ) + 1) := by
+    dsimp only [m]; push_cast; ring
   push_cast
   field_simp
   rw [hm_def]
@@ -68,9 +69,9 @@ theorem OMA.solution :
   rcases hcases with rfl | rfl | rfl
   · refine Filter.eventually_atTop.mpr ⟨1, fun n hn => rep_one n hn⟩
   · refine Filter.eventually_atTop.mpr ⟨3, fun n hn => ?_⟩
-    by_cases heven : 2 ∣ n
-    · exact rep_of_div (by omega) (dvd_refl 2) heven (rep_one (n / 2) (by
-        rcases heven with ⟨k, rfl⟩; omega))
+    by_cases heven : n % 2 = 0
+    · exact rep_of_div (by omega) (dvd_refl 2) (Nat.dvd_of_mod_eq_zero heven)
+        (rep_one (n / 2) (by omega))
     · let k := (n + 1) / 2
       have hnk : 2 * k = n + 1 := by omega
       have hk2 : 2 ≤ k := by omega
@@ -79,13 +80,15 @@ theorem OMA.solution :
       have hnq : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hkq : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hnkq : (2 : ℚ) * k = n + 1 := by exact_mod_cast hnk
+      have hnq_eq : (n : ℚ) = 2 * k - 1 := by linarith
       push_cast
       field_simp
-      linarith
+      rw [hnq_eq]
+      ring
   · refine Filter.eventually_atTop.mpr ⟨7, fun n hn => ?_⟩
-    by_cases h3 : 3 ∣ n
-    · exact rep_of_div (by omega) (dvd_refl 3) h3 (rep_one (n / 3) (by
-        rcases h3 with ⟨k, rfl⟩; omega))
+    by_cases h3 : n % 3 = 0
+    · exact rep_of_div (by omega) (dvd_refl 3) (Nat.dvd_of_mod_eq_zero h3)
+        (rep_one (n / 3) (by omega))
     · by_cases hmod2 : n % 3 = 2
       · let k := (n + 1) / 3
         have hnk : 3 * k = n + 1 := by omega
@@ -95,10 +98,12 @@ theorem OMA.solution :
         have hnq : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
         have hkq : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
         have hnkq : (3 : ℚ) * k = n + 1 := by exact_mod_cast hnk
+        have hnq_eq : (n : ℚ) = 3 * k - 1 := by linarith
         push_cast
         field_simp
-        linarith
-      · by_cases heven : 2 ∣ n
+        rw [hnq_eq]
+        ring
+      · by_cases heven : n % 2 = 0
         · let m := n / 2
           have hnm : n = 2 * m := by omega
           let k := (m + 1) / 3
@@ -122,10 +127,10 @@ theorem OMA.solution :
           let x := 2 * r + 1
           let K := 6 * r * r + 4 * r + 1
           let M := x * n
-          have hxK : x < K := by nlinarith
+          have hxK : x < K := by dsimp only [x, K]; nlinarith
           have hM2 : 2 ≤ M := by
             have : 3 * 7 ≤ x * n := Nat.mul_le_mul (by omega) (by omega)
-            omega
+            dsimp only [M]; omega
           have hKM : K < K * M := lt_mul_of_one_lt_right (by omega) (by omega)
           refine ⟨x, K, K * M, by omega, hxK, hKM, ?_⟩
           have hnq : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -133,9 +138,9 @@ theorem OMA.solution :
           have hKq : (K : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
           have hMq : (M : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
           have hnrq : (n : ℚ) = 6 * r + 1 := by exact_mod_cast hnr
-          have hxq_def : (x : ℚ) = 2 * r + 1 := by simp [x]
-          have hKq_def : (K : ℚ) = 6 * r * r + 4 * r + 1 := by simp [K]; ring
-          have hMq_def : (M : ℚ) = x * n := by simp [M]
+          have hxq_def : (x : ℚ) = 2 * r + 1 := by dsimp only [x]; push_cast; ring
+          have hKq_def : (K : ℚ) = 6 * r * r + 4 * r + 1 := by dsimp only [K]; push_cast; ring
+          have hMq_def : (M : ℚ) = x * n := by dsimp only [M]; push_cast; ring
           push_cast
           field_simp
           rw [hMq_def, hKq_def, hxq_def, hnrq]

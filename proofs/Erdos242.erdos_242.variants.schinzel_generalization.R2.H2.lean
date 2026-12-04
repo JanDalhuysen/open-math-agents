@@ -53,6 +53,7 @@ theorem OMA.solution :
     have hy1q : (y : ℚ) + 1 ≠ 0 := by positivity
     have h2term : (a : ℚ) * x * y = n * (x + y) := by
       have hnat : a * x * y = n * (x + y) := by
+        dsimp only [x, y]
         have h1 : a * (qv * k) * (qu * k) = (a * k) * (qv * qu * k) := by ring
         have h2 : n * (qv * k + qu * k) = (u * qu) * (qv * k) + (v * qv) * (qu * k) := by
           rw [mul_add, ← hqu, ← hqv]
@@ -64,6 +65,6 @@ theorem OMA.solution :
       ring
     have hbase : (a : ℚ) / n = 1 / x + 1 / y := by
       field_simp
-      linarith
+      linear_combination h2term
     push_cast
     rw [add_assoc, ← hsplit, hbase]
